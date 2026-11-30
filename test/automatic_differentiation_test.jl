@@ -246,3 +246,11 @@ end
 
 @test isinteger(Dual(2, 0.01))
 @test !isinteger(Dual(2.1, 0.01))
+@testset "sincos" begin
+    for z in (Dual(0.3, 1.0), Dual(-1.2, 2.5), Dual(0.4 + 0.2im, 1.0 - 1.0im), Dual(1.0f0, 2.0f0))
+        s, c = sincos(z)
+        @test s == sin(z) && epsilon(s) ≈ epsilon(sin(z))
+        @test c == cos(z) && epsilon(c) ≈ epsilon(cos(z))
+        @test typeof(s) == typeof(sin(z)) && typeof(c) == typeof(cos(z))
+    end
+end

@@ -344,6 +344,13 @@ Base.exp10(x::Dual) = (y = exp10(value(x)); Dual(y, y * log(10) * epsilon(x)))
 Base.sinpi(z::Dual) = Dual(sinpi(value(z)),epsilon(z)*cospi(value(z))*π)
 Base.cospi(z::Dual) = Dual(cospi(value(z)),-epsilon(z)*sinpi(value(z))*π)
 
+# sin and cos of a dual each need both sin and cos of the value: one sincos gives the two
+function Base.sincos(z::Dual)
+    s, c = sincos(value(z))
+    e = epsilon(z)
+    return Dual(s, c*e), Dual(c, -s*e)
+end
+
 function Base.atan(y::Dual, x::Dual)
     u = value(x)^2 + value(y)^2
     return dual(atan(value(y), value(x)), (value(x)/u) * epsilon(y) - (value(y)/u) * epsilon(x))
